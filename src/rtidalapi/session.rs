@@ -41,6 +41,9 @@ use official_only_imports::*;
 
 use super::AudioQuality;
 
+/// Lets a non-terminal front end show the login link.
+pub static LOGIN_HOOK: std::sync::OnceLock<Box<dyn Fn(String) + Send + Sync>> = std::sync::OnceLock::new();
+
 /// Struct used to persist session info.
 #[derive(Clone, Debug, Deserialize, Serialize)]
 struct SessionInfo {
@@ -479,6 +482,9 @@ impl Session {
         let interval = json["interval"].as_f64().unwrap_or(2.0);
 
         // Ask the user to log in.
+        if let Some(hook) = LOGIN_HOOK.get() {
+            hook(format!("https://{}", verification_uri));
+        }
         println!("Please open this URL in your web browser to login to Tidal:");
         println!("\n  https://{}\n", verification_uri);
         println!("Or visit https://tidal.com/activate and enter code: {}", user_code);

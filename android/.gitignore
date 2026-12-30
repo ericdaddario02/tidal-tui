@@ -1,0 +1,10 @@
+rust/target
+app/build
+.gradle
+local.properties
+app/src/main/jniLibs
+app/src/main/java/uniffi
+.idea
+.kotlin
+build
+gradle

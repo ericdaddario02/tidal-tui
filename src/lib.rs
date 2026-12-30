@@ -55,6 +55,8 @@ use ratatui::{
 };
 use tokio::sync::mpsc;
 
+#[cfg(target_os = "android")]
+mod mock_controls;
 pub mod player;
 pub mod rtidalapi;
 

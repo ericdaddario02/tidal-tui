@@ -1,0 +1,19 @@
+[package]
+name = "tidal-android"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+
+[lib]
+crate-type = ["lib", "cdylib"]
+
+[dependencies]
+tidal-tui = { path = "../.." }
+tokio = { version = "1", features = ["sync"] }
+uniffi = { version = "0.29", features = ["cli"] }
+jni = "0.21"
+ndk-context = "0.1"
+
+[patch.crates-io]
+cpal = { path = "../cpal" }

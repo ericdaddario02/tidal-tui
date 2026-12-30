@@ -23,6 +23,9 @@ use rodio::{
     MixerDeviceSink,
     Player as RodioPlayer
 };
+#[cfg(target_os = "android")]
+use crate::mock_controls::*;
+#[cfg(not(target_os = "android"))]
 use souvlaki::{
     MediaControlEvent,
     MediaControls,
@@ -103,8 +106,12 @@ pub struct Player {
 }
 
 impl Player {
+    #[cfg(not(target_os = "android"))]
     /// Set max volume for rodio because otherwise it is way too loud.
     const MAX_VOLUME: f32 = 0.5;
+
+    #[cfg(target_os = "android")]
+    const MAX_VOLUME: f32 = 1.0;
 
     /// Duration of playback required before sending a play event to Tidal.
     #[allow(unused)]
@@ -128,7 +135,14 @@ impl Player {
         output_stream.log_on_drop(false);
 
         let sink = RodioPlayer::connect_new(output_stream.mixer());
-        sink.set_volume(Self::MAX_VOLUME / 2.0);
+
+        #[cfg(target_os = "android")]
+        let starting_volume = 100;
+
+        #[cfg(not(target_os = "android"))]
+        let starting_volume = 50;
+        let starting_volume_ratio = starting_volume as f32 / 100.0;
+        sink.set_volume(Self::MAX_VOLUME * starting_volume_ratio);
 
         #[cfg(not(target_os = "windows"))]
         let hwnd = None;
@@ -154,7 +168,7 @@ impl Player {
             queue: VecDeque::new(),
             queue_history: VecDeque::new(),
             is_playing: false,
-            volume: 50,
+            volume: starting_volume,
             normalization_mode: NormalizationMode::Track,
             track_fetch_task_handle: None,
 
