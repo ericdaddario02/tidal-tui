@@ -78,12 +78,22 @@ class PlaybackService : MediaSessionService() {
         addSession(session)
         registerReceiver(noisy, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
 
-        // Held for the service's lifetime: simple, but costs battery.
         wake = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "tidal:play")
-        wake.acquire()
         wifi = applicationContext.getSystemService(android.net.wifi.WifiManager::class.java)
             .createWifiLock(android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF, "tidal:wifi")
-        wifi.acquire()
+        wake.setReferenceCounted(false)
+        wifi.setReferenceCounted(false)
+        player.addListener(object : androidx.media3.common.Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (isPlaying) {
+                    wake.acquire()
+                    wifi.acquire()
+                } else {
+                    wake.release()
+                    wifi.release()
+                }
+            }
+        })
 
         io.execute {
             runCatching {
